@@ -5,7 +5,6 @@ import signal
 import struct
 import time
 import re
-import distorm3
 import intervaltree
 from elftools.elf.elffile import ELFFile
 from elftools.elf.enums import ENUM_D_TAG

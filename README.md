@@ -1,4 +1,3 @@
-[![Build Status](https://travis-ci.com/tonysimpson/pointbreak.svg?branch=master)](https://travis-ci.com/tonysimpson/pointbreak)
 # Pointbreak 
 
 Pointbreak lets you write python programs that debug or analysis other programs. It works like a debugger but because it's a Python library you can extend and interact with it very easily.
@@ -6,6 +5,13 @@ Pointbreak lets you write python programs that debug or analysis other programs.
 Pointbreak is designed to make debugging and analysing complex things like JITs simpler without having to added lots of debugging code to the target.
 
 [Europython 2018 lightning talk](https://www.youtube.com/watch?v=czHfx2MVch0)
+
+## Install
+Pointbreak runs on x86-64 Linux, and needs libunwind to build:
+```
+sudo apt install libunwind-dev
+pip install .
+```
 
 ## General Advantages
 * Breakpoints are any Python callable
