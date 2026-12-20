@@ -1,7 +1,7 @@
+#include <Python.h>
+
 #include <libunwind.h>
 #include <libunwind-ptrace.h>
-
-#include <Python.h>
 
 
 static char* libunwind_error_to_string(int error) {
