@@ -33,3 +33,10 @@ def test_breakpoints_are_hidden(db):
     assert db.read(jump.target, 1) == b'\xcc'
     assert db.disassemble(jump.target, 16)[0].mnemonic != 'int3'
 
+
+def test_list(db, capsys):
+    db.list(3)
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == 3
+    assert lines[0].startswith('=> ')
+    assert 'main+0x0' in lines[0]

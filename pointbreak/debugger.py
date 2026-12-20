@@ -124,6 +124,9 @@ class Symbols:
 # target is where a jump or call goes, or None if the instruction doesn't say
 Instruction = namedtuple("Instruction", "address size mnemonic operands target")
 
+# the longest an x86 instruction can be
+MAX_INSTRUCTION_SIZE = 15
+
 _disassembler = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 _disassembler.detail = True  # to find the targets
 
@@ -683,6 +686,28 @@ class Debugger:
         the debugger's breakpoints. It stops early at bytes that aren't code."""
         code = self.read_unmodified(address, size)
         return [_instruction(insn) for insn in _disassembler.disasm(code, address)]
+
+    def list(self, count=20, address=None):
+        """Print count instructions from address, or from where the program
+        is, with the symbols that they are in and that they go to."""
+        rip = self.registers.rip
+        if address is None:
+            address = rip
+        size = count * MAX_INSTRUCTION_SIZE
+        for instruction in self.disassemble(address, size)[:count]:
+            marker = '=>' if instruction.address == rip else '  '
+            where = self._symbol_and_offset(instruction.address)
+            line = '{} 0x{:x}  {:<24} {} {}'.format(
+                marker, instruction.address, where, instruction.mnemonic, instruction.operands)
+            if instruction.target is not None:
+                line += '    ; ' + self._symbol_and_offset(instruction.target)
+            print(line.rstrip())
+
+    def _symbol_and_offset(self, address):
+        """name+offset of the symbol the address is in, or '' if none is."""
+        for interval in self._symbols.address_to_symbols(address):
+            return '{}+0x{:x}'.format(interval.data.name, address - interval.begin)
+        return ''
 
     def __del__(self):
         if not self._dead:
