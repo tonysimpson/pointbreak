@@ -7,7 +7,11 @@ Pointbreak is designed to make debugging and analysing complex things like JITs 
 [Europython 2018 lightning talk](https://www.youtube.com/watch?v=czHfx2MVch0)
 
 ## Install
-Pointbreak runs on x86-64 Linux, and needs libunwind to build:
+Pointbreak runs on x86-64 Linux:
+```
+pip install pointbreak
+```
+To build it from source, it needs libunwind:
 ```
 sudo apt install libunwind-dev
 pip install .
