@@ -6,9 +6,9 @@ import pytest
 
 @pytest.fixture
 def db():
-    """A debugger stopped at the start of Python's main function."""
+    """A debugger stopped at the start of Py_BytesMain, which every Python exports."""
     db = pointbreak.create_debugger(sys.executable + ' -c pass')
-    db.add_breakpoint('main')
+    db.add_breakpoint('Py_BytesMain')
     db.next_event()
     yield db
     db.sigkill()
@@ -21,17 +21,17 @@ def test_disassemble(db):
     assert instructions[1].address == rip + instructions[0].size
 
 
-def test_jump_target(db):
-    jump = db.disassemble(db.registers.rip, 16)[0]
-    assert jump.mnemonic == 'jmp'
-    assert jump.target is not None
+def test_call_target(db):
+    instructions = db.disassemble(db.registers.rip, 100)
+    call = next(i for i in instructions if i.mnemonic == 'call')
+    assert call.target == int(call.operands, 16)
 
 
 def test_breakpoints_are_hidden(db):
-    jump = db.disassemble(db.registers.rip, 16)[0]
-    db.add_breakpoint(jump.target, immediately=True)
-    assert db.read(jump.target, 1) == b'\xcc'
-    assert db.disassemble(jump.target, 16)[0].mnemonic != 'int3'
+    second = db.disassemble(db.registers.rip, 32)[1]
+    db.add_breakpoint(second.address, immediately=True)
+    assert db.read(second.address, 1) == b'\xcc'
+    assert db.disassemble(second.address, 16)[0] == second
 
 
 def test_list(db, capsys):
@@ -39,4 +39,4 @@ def test_list(db, capsys):
     lines = capsys.readouterr().out.splitlines()
     assert len(lines) == 3
     assert lines[0].startswith('=> ')
-    assert 'main+0x0' in lines[0]
+    assert 'Py_BytesMain+0x0' in lines[0]

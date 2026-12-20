@@ -6,9 +6,9 @@ import pytest
 
 @pytest.fixture
 def db():
-    """A debugger stopped at the start of Python's main function."""
+    """A debugger stopped at the start of Py_BytesMain, which every Python exports."""
     db = pointbreak.create_debugger(sys.executable + ' -c pass')
-    db.add_breakpoint('main')
+    db.add_breakpoint('Py_BytesMain')
     db.next_event()
     yield db
     db.sigkill()

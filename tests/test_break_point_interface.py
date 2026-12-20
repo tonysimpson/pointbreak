@@ -4,7 +4,7 @@ import os
 
 def test_breakpoint_on_main():
     db = pointbreak.create_debugger(sys.executable + ' --version', timeout=20)
-    bp = db.add_breakpoint('main')
+    bp = db.add_breakpoint('Py_BytesMain')
     event = db.next_event()
     db.continue_to_last_event()
     assert event.name == pointbreak.EVENT_NAME_TRAP
