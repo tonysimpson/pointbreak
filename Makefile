@@ -10,7 +10,7 @@ PY = .venv/bin/python
 .venv/.done: Makefile
 	echo "Creating .venv"
 	$(PYTHON) -m venv --clear .venv
-	$(PY) -m pip install -q --disable-pip-version-check setuptools pytest intervaltree pyelftools
+	$(PY) -m pip install -q --disable-pip-version-check setuptools pytest capstone intervaltree pyelftools
 	touch $@
 
 .PHONY: test

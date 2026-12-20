@@ -3,6 +3,7 @@ import signal
 import struct
 import time
 import re
+import capstone
 import intervaltree
 from elftools.common.exceptions import ELFError
 from elftools.elf.elffile import ELFFile
@@ -10,7 +11,7 @@ from elftools.elf.enums import ENUM_D_TAG
 import ctypes
 import numbers
 import shlex
-from collections import deque
+from collections import deque, namedtuple
 
 from . import ptrace
 from . import ptraceunwind
@@ -118,6 +119,22 @@ class Symbols:
                 return description
             else:
                 return '????@0x{:X}'.format(address)
+
+
+# target is where a jump or call goes, or None if the instruction doesn't say
+Instruction = namedtuple("Instruction", "address size mnemonic operands target")
+
+_disassembler = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+_disassembler.detail = True  # to find the targets
+
+
+def _instruction(insn):
+    target = None
+    if insn.group(capstone.CS_GRP_JUMP) or insn.group(capstone.CS_GRP_CALL):
+        operand = insn.operands[0]
+        if operand.type == capstone.x86.X86_OP_IMM:
+            target = operand.imm
+    return Instruction(insn.address, insn.size, insn.mnemonic, insn.op_str, target)
 
 
 EVENT_NAME_STOPPED = "STOP"
@@ -660,6 +677,12 @@ class Debugger:
 
     def address_to_description(self, address):
         return self._symbols.address_to_description(address)
+
+    def disassemble(self, address, size):
+        """The instructions in the size bytes at address, as they are without
+        the debugger's breakpoints. It stops early at bytes that aren't code."""
+        code = self.read_unmodified(address, size)
+        return [_instruction(insn) for insn in _disassembler.disasm(code, address)]
 
     def __del__(self):
         if not self._dead:
