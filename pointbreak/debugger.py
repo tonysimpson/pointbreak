@@ -143,20 +143,11 @@ class Event:
         return "Event(name=%r, **%r)" % (self.name, self._attrs)
 
 
-def _all_not_none(*args):
-    return all(i is not None for i in args)
-
-
-def _slice_range(slice):
-    if _all_not_none(slice.start, slice.stop, slice.step):
-        return range(slice.start, slice.stop, slice.step)
-    elif _all_not_none(slice.start, slice.stop):
-        return range(slice.start, slice.stop)
-    elif _all_not_none(slice.end, slice.step):
-        return range(0, slice.end, slice.step)
-    elif _all_not_none(slice.end):
-        return range(0, slice.end)
-    raise PointBreakException('Invalid slice for stack {!r}'.format(slice))
+def _slice_range(key):
+    """The word numbers of a slice of the stack."""
+    if key.stop is None:
+        raise PointBreakException('Invalid slice for stack {!r}'.format(key))
+    return range(key.start or 0, key.stop, key.step or 1)
 
 
 class Stack:
@@ -279,7 +270,7 @@ class FrameRegisters:
             def _getter(self, reg=_reg):
                 return self._unwinder_frame.get_reg(reg)
             def _setter(self, value, reg=_reg):
-                self._unwinder_frame.set_reg(reg)
+                self._unwinder_frame.set_reg(reg, value)
             prop_name = name.lower()
             locals()[prop_name] = property(_getter, _setter, None, '{} register'.format(prop_name))
 
@@ -713,7 +704,7 @@ def create_debugger(command, environment=None, timeout=None, disable_randomisati
             if os.path.exists(exec_path):
                 break
         else:
-            ExecutableNotFound('Could not find executable %r in paths %r' % (executable_path, paths))
+            raise ExecutableNotFound('Could not find executable %r in paths %r' % (executable_path, paths))
     exec_abs_path = os.path.abspath(exec_path)
     if not os.path.exists(exec_abs_path):
         raise ExecutableNotFound("Absolute path %r from path %r does not exist" % (exec_abs_path, exec_path))
