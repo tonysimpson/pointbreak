@@ -1,14 +1,12 @@
-from __future__ import print_function, absolute_import
 import os
-import sys
 import signal
 import struct
 import time
 import re
 import intervaltree
+from elftools.common.exceptions import ELFError
 from elftools.elf.elffile import ELFFile
 from elftools.elf.enums import ENUM_D_TAG
-from elftools.dwarf.descriptions import describe_form_class
 import ctypes
 import numbers
 import shlex
@@ -56,7 +54,7 @@ class Symbol:
 def extract_symbols(pathname, load_address, use_vaddr=False):
     try:
         elf = ELFFile(open(pathname, 'rb'))
-    except:
+    except (OSError, ELFError):
         return
     if use_vaddr:
         for seg in elf.iter_segments():
@@ -112,7 +110,7 @@ class Symbols:
     def address_to_description(self, address):
         try:
             return self._description_cache[address]
-        except:
+        except KeyError:
             symbols = self.address_to_symbols(address)
             if symbols:
                 description = ', '.join('{}'.format(i.data.name) for i in symbols)
@@ -677,8 +675,7 @@ class Debugger:
             if self.db._dead:
                 raise StopIteration()
             return self.db.next_event()
-        
-        next = __next__
+
 
     def __iter__(self):
         return Debugger.Iterator(self)

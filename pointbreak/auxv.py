@@ -1,5 +1,4 @@
 import struct
-from . import types
 
 AT_ENTRY = 9
 

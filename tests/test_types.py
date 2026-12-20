@@ -1,5 +1,3 @@
-import struct
-import pointbreak
 import pointbreak.types as types
 from pointbreak.types import TestAccessor as Accessor
 

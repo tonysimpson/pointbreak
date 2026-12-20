@@ -62,7 +62,7 @@ class attached_mtype(object):
     def detach(self):
         try:
             return self.getter()
-        except:
+        except Exception:
             return Invalid(self)
 
 
@@ -201,7 +201,6 @@ class attached_struct(object):
             self._struct_type,
             self._offset,
             self._accessor,
-            self._attached_fields
         )
 
     def __dir__(self):
@@ -288,7 +287,7 @@ class attached_pointer(object):
     def detach(self):
         try:
             address, = self._accessor.read_fmt(self._offset, 'P')
-        except:
+        except Exception:
             return Invalid(self)
         if address == 0:
             return None
@@ -329,7 +328,6 @@ class attached_c_string(object):
             buffer.append(c)
 
     def setter(self, value):
-        offset = self._offset
         strlen = min(len(value), self._c_string_type.size - 1)
         if strlen <= 0:
             return
@@ -340,7 +338,7 @@ class attached_c_string(object):
     def detach(self):
         try:
             return self.getter()
-        except:
+        except Exception:
             return Invalid(self)
 
 
