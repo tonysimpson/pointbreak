@@ -1,4 +1,6 @@
-# make test    build pointbreak and run the tests
+# make test       build pointbreak and run the tests
+# make release    tag the version in pointbreak/version.py, and push the tag
+#                 for GitHub to build and upload to PyPI
 
 # don't print each command before running it
 .SILENT:
@@ -19,3 +21,11 @@ test: .venv/.done
 	mkdir -p build
 	$(PY) setup.py build_ext --inplace > build/build.log 2>&1 || { cat build/build.log; exit 1; }
 	$(PY) -m pytest -q tests
+
+.PHONY: release
+release:
+	git diff --quiet HEAD || { echo "commit your changes first"; exit 1; }
+	git fetch -q origin main
+	test "$$(git rev-parse HEAD)" = "$$(git rev-parse origin/main)" || { echo "push main first"; exit 1; }
+	version=$$(sed -n 's/^__version__ = "\(.*\)"/\1/p' pointbreak/version.py); \
+	git tag -a v$$version -m "pointbreak $$version" && git push origin v$$version

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pointbreak"
-version = "0.0.3"
+dynamic = ["version"]
 description = "System process debug and analysis library."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -24,3 +24,6 @@ Homepage = "https://github.com/tonysimpson/pointbreak"
 
 [tool.setuptools]
 packages = ["pointbreak"]
+
+[tool.setuptools.dynamic]
+version = { attr = "pointbreak.version.__version__" }

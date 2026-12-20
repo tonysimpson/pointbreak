@@ -12,3 +12,4 @@ from .exceptions import (
     Timeout,
 )
 from . import types
+from .version import __version__
