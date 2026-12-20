@@ -590,9 +590,8 @@ class Debugger:
         lower = offset
         upper = offset + len(ba)
         for addr, trap in self._address_to_trap.items():
-            if trap.original_byte is not None:
-                if lower <= addr < upper and trap.original_byte is not None:
-                    ba[addr - lower] = trap.original_byte
+            if trap.original_byte is not None and lower <= addr < upper:
+                ba[addr - lower] = trap.original_byte[0]
         return bytes(ba)
 
     def read(self, offset, byte_len):
